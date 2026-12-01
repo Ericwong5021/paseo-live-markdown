@@ -13,6 +13,7 @@ import { suggestMarkdownPathRpc } from "../shared/markdown";
 import { normalizeMarkdownPath } from "../shared/paths";
 import { documentViewSchema, MarkdownDocumentView } from "./document-view";
 import { messages } from "./messages";
+import { useOpenView } from "./open-view";
 import { useRpcMarkdownFile } from "./rpc-file";
 import { useMarkdownDocument } from "./use-document";
 
@@ -26,10 +27,14 @@ export function MarkdownWorkspacePanel(props: PluginWorkspacePanelProps) {
 
 function WorkspaceEditor({ workspaceId, tab, theme, layout }: PluginWorkspacePanelProps) {
   const { t } = useTranslation(messages);
+  const isWeb = layout.platform === "web";
+  const openView = useOpenView("newFile");
+  // A tab with no saved state is a draft opening from the new-tab menu for the first time.
+  const opening = isWeb && !workspaceStateSchema.safeParse(tab.state).success;
   const [state, setState] = useTabState(tab, workspaceStateSchema, {
     path: null,
     previewLeft: true,
-    view: layout.platform === "web" ? "split" : "write",
+    view: isWeb ? (openView ?? "split") : "write",
   });
   const [initialPath] = useState(state.path);
   const file = useRpcMarkdownFile(workspaceId, initialPath, t("fileExists"));
@@ -50,6 +55,11 @@ function WorkspaceEditor({ workspaceId, tab, theme, layout }: PluginWorkspacePan
     !document.issue &&
     !saving &&
     document.phase !== "saved";
+
+  // Save the opening view in the tab, so a later settings change leaves open tabs as they are.
+  useEffect(() => {
+    if (opening && openView) setState({ path: null, previewLeft: true, view: openView });
+  }, [opening, openView, setState]);
 
   useEffect(() => {
     if (path && path !== state.path) setState({ ...state, path });
@@ -87,6 +97,8 @@ function WorkspaceEditor({ workspaceId, tab, theme, layout }: PluginWorkspacePan
     file.setDestination(normalized);
     document.saveNow();
   };
+
+  if (opening && !openView) return <Loading />;
 
   return (
     <MarkdownDocumentView

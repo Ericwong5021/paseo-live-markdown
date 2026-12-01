@@ -30,7 +30,6 @@ export type PanelView = z.infer<typeof documentViewSchema>["view"];
 type WebView = "write" | "split" | "preview";
 type NativeView = "preview" | "source";
 
-export const defaultWebView = { view: "split", previewLeft: true } as const;
 export const defaultNativeView = { view: "preview", previewLeft: true } as const;
 
 /** Below this width a side-by-side split gets too narrow to write in. */
