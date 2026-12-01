@@ -10,7 +10,7 @@
   },
   "media": ["assets/split-view.png"],
   "requirements": {
-    "paseo": ">=0.15.3"
+    "paseo": ">=0.16.0"
   },
   "build": [["npm", "ci", "--omit=dev", "--ignore-scripts"]]
 }

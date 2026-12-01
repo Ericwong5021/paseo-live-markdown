@@ -23,7 +23,8 @@
 - **成为文件后自动保存。** 第一次保存后，停止输入 600 ms 自动写盘；磁盘文件在你还有未保存修改时
   发生变化，会明确给出「重新加载 / 覆盖保存」。
 - **编辑 / 分栏 / 预览三种视图。** 分栏时编辑器和实时预览并排显示；标签页变窄时自动上下排列，还可以
-  一键交换左右或上下分栏。
+  一键交换左右或上下分栏。在「设置 → 插件 → Paseo-markdown」中可以分别为已有文件和新草稿选择打开时的
+  默认视图。
 - **复用 Paseo 的 Markdown 引擎。** 预览调用 `@getpaseo/plugin/client/ui` 的 `Markdown`，不引入
   第二套渲染器，主题配色、排版、代码高亮和链接打开方式都来自 Paseo 本身。
 - **真正可用的编辑器。** Web / 桌面端使用 CodeMirror，支持 Markdown 语法高亮、行号、自动换行、
@@ -33,7 +34,7 @@
 
 ## 安装
 
-需要 Paseo 0.15.3 或更高版本。在 Paseo 的「设置 → 插件」里启用插件功能。运行守护进程的机器需要安装 Git 和 npm。
+需要 Paseo 0.16.0 或更高版本。在 Paseo 的「设置 → 插件」里启用插件功能。运行守护进程的机器需要安装 Git 和 npm。
 
 ```sh
 paseo plugin add git:Ericwong5021/paseo-live-markdown
@@ -60,7 +61,8 @@ paseo plugin add git:Ericwong5021/paseo-live-markdown
 1. 在文件浏览器中打开 `.md` 或 `.markdown` 文件。
 2. 当 Paseo 询问使用哪个面板时，选择 `live-markdown` 插件提供的 **Markdown**。勾选「不要再问我」
    即可让该扩展名默认使用此面板。
-3. 用右上角的 **编辑 / 分栏 / 预览** 切换视图，选择会按标签页记住。
+3. 用右上角的 **编辑 / 分栏 / 预览** 切换视图，选择会按标签页记住。新标签页默认以分栏打开，可在插件设置的
+   **已有文件** 中更改。
 4. 开始输入。停止输入 600 ms 自动保存；预览会略微延迟一帧跟随，保证输入流畅。
 
 工具栏显示文件大小、行数、字数（中文按字计数），未保存时显示小圆点。标签页菜单里的
@@ -112,12 +114,14 @@ paseo plugin add "$PWD"
 
 ```
 live-markdown/
-  index.client.tsx        # 注册文件面板与工作区（新增标签页）面板
+  index.client.tsx        # 注册文件面板、工作区（新增标签页）面板和设置页
   index.server.ts         # 提供 Markdown 文件 RPC
   client/
     panel.tsx             # 文件标签页入口
     workspace-panel.tsx   # + 菜单草稿：保存表单、路径、手动保存，之后自动保存
     document-view.tsx     # 工具栏、视图切换、分栏、冲突提示、原生编辑器
+    open-view.ts          # 根据设置决定新标签页的打开视图
+    settings-screen.tsx   # 「设置 → 插件」中的默认视图设置
     web.ts                # CodeMirror 挂载（仅 Web）
     preview.tsx           # Paseo <Markdown> + front matter 表格
     use-document.ts       # 读取、防抖、保存、监听、冲突处理
@@ -129,6 +133,7 @@ live-markdown/
     markdown-files.ts     # 工作区内的文件名建议、读取、状态检查、写入和创建
   shared/
     markdown.ts           # RPC 契约
+    settings.ts           # 默认视图设置（按设备保存）
     paths.ts              # 相对路径校验与未命名文件名
   tests/
 ```

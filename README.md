@@ -25,7 +25,9 @@ Two entry points share the same writing surface:
   keystroke. A file that changes on disk with unsaved edits becomes an explicit Reload / Overwrite
   choice instead of a silent overwrite.
 - **Split, write, or preview.** Split view shows the editor and preview side by side; it becomes
-  stacked panes when the tab is narrow. Swap the two panes with one click.
+  stacked panes when the tab is narrow. Swap the two panes with one click. Choose the view new tabs
+  open in under **Settings → Plugins → Paseo-markdown**, separately for existing files and for new
+  drafts.
 - **Paseo's Markdown engine.** The preview calls `Markdown` from `@getpaseo/plugin/client/ui`, not a
   second renderer, so typography, syntax highlighting, theme colors, and link handling come from
   Paseo itself.
@@ -38,7 +40,7 @@ Two entry points share the same writing surface:
 
 ## Install
 
-Requires Paseo 0.15.3 or later. Enable plugins in Paseo under **Settings → Plugins**.
+Requires Paseo 0.16.0 or later. Enable plugins in Paseo under **Settings → Plugins**.
 Install Git and npm on the machine running the daemon, then run:
 
 ```sh
@@ -72,6 +74,7 @@ referenced by a document from their external URLs.
 2. When Paseo asks which panel to use, choose **Markdown** from the `live-markdown` plugin. Check
    **Don't ask me again** to make it the default for the extension on this device.
 3. Pick **Write**, **Split**, or **Preview** in the top-right switch. The choice is remembered per tab.
+   New tabs open in split view unless you change **Existing files** in the plugin's settings.
 4. Type. Autosave writes 600 ms after the last edit, and the preview follows a frame behind the
    editor so typing stays responsive.
 
@@ -126,12 +129,14 @@ and conflict detection. Its tests use temporary directories.
 
 ```
 live-markdown/
-  index.client.tsx        # registers the file panel and the workspace (new-tab) panel
+  index.client.tsx        # registers the file panel, the workspace (new-tab) panel, and settings
   index.server.ts         # serves the Markdown file RPCs
   client/
     panel.tsx             # file-tab entry
     workspace-panel.tsx   # new-tab draft: save form, path, manual save, then autosave
     document-view.tsx     # toolbar, modes, split layout, banners, native editor
+    open-view.ts          # the view a new tab opens in, from the settings
+    settings-screen.tsx   # Settings → Plugins screen for the default views
     web.ts                # CodeMirror mount (web only)
     preview.tsx           # Paseo <Markdown> + front matter table
     use-document.ts       # read, debounce, save, watch, conflict handling
@@ -143,6 +148,7 @@ live-markdown/
     markdown-files.ts     # suggest/read/stat/write/create inside the workspace
   shared/
     markdown.ts           # RPC contracts
+    settings.ts           # default-view settings document (per device)
     paths.ts              # relative path validation and untitled names
   tests/
 ```

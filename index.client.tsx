@@ -1,6 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { messages } from "./client/messages";
 import { LiveMarkdownPanel } from "./client/panel";
+import { ViewSettingsScreen } from "./client/settings-screen";
 import { MarkdownWorkspacePanel } from "./client/workspace-panel";
 
 export default function contribute(client: PluginClientContext) {
@@ -18,6 +19,12 @@ export default function contribute(client: PluginClientContext) {
     icon: "FileText",
     locations: ["workspace", "explorer"],
     Component: MarkdownWorkspacePanel,
+  });
+  client.addSettingsScreen({
+    id: "default-views",
+    title: messages.message("settingsTitle"),
+    icon: "SlidersHorizontal",
+    Component: ViewSettingsScreen,
   });
   return () => {};
 }
